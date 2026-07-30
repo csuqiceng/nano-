@@ -1,0 +1,4 @@
+# Scaffold files to ignore
+__pycache__/
+.venv/
+*.pyc

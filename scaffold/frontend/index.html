@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>robot-agent-platform - scaffold frontend</title>
+</head>
+<body>
+  <h1>robot-agent-platform - Scaffold Frontend</h1>
+  <p>Submit a task_params JSON and view the result from the scaffold FastAPI backend.</p>
+
+  <textarea id="task" cols="80" rows="12">{
+  "task_type": "move_to",
+  "destination": {"position": [0.3, 0.0, 0.5]},
+  "speed": 0.3
+}</textarea>
+  <br/>
+  <button id="send">Send</button>
+  <pre id="result"></pre>
+
+  <script>
+    document.getElementById('send').addEventListener('click', async ()=>{
+      const raw = document.getElementById('task').value;
+      let task;
+      try { task = JSON.parse(raw); } catch(e){ alert('invalid json'); return; }
+
+      const payload = {
+        task_params: task,
+        robot_state: { estop_active: false }
+      };
+
+      const res = await fetch('/execute_task', {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+    });
+  </script>
+</body>
+</html>
